@@ -1,12 +1,41 @@
-<!DOCTYPE>
-<html>
+<!DOCTYPE html>
+<html lang="zh-Hant">
 <head>
-	<meta charset="utf-8">
-	<meta name="author" content="hms5232">
-	<title>問卷入口</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>問卷載入中...</title>
+  <script src="url.js"></script>
+  <script>
+    // 請將下方雙引號內的網址，替換成你的 Google Apps Script 網址
+    const GAS_API_URL = "https://script.google.com/macros/s/AKfycbzCLyLg9uxuK8zl60AS5jQbeKJz7IqEl3O5ae77K6LEvgtDjEr3bJEMYbU-RRWeT45LQw/exec";
+
+    // 備援機制：萬一計數器連線超過 3 秒，自動改用 url.js 純隨機跳轉，確保受測者不卡關
+    function fallbackRedirect() {
+      const randomIndex = Math.floor(Math.random() * urls.length);
+      window.location.replace(urls[randomIndex]);
+    }
+
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 3000);
+
+    fetch(GAS_API_URL, { signal: controller.signal })
+      .then(response => response.json())
+      .then(data => {
+        clearTimeout(timeoutId);
+        if (data && data.url) {
+          window.location.replace(data.url);
+        } else {
+          fallbackRedirect();
+        }
+      })
+      .catch(() => {
+        fallbackRedirect();
+      });
+  </script>
 </head>
 <body>
-	<script src="./url.js"></script>
-	<script src="./index.js" defer></script>
+  <p style="text-align: center; margin-top: 20%; font-family: sans-serif; color: #555;">
+    問卷系統分配中，請稍候...
+  </p>
 </body>
 </html>
