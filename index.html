@@ -16,7 +16,7 @@
     }
 
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 3000);
+    const timeoutId = setTimeout(() => controller.abort(), 8000);
 
     fetch(GAS_API_URL, { signal: controller.signal })
       .then(response => response.json())
