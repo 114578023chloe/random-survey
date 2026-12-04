@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>企業線上 AI 視訊面試系統（紀錄回顧）</title>
+  <script src="url.js"></script>
+  <style>
+    body { font-family: "Microsoft JhengHei", -apple-system, sans-serif; background: #f4f6f9; color: #222; margin: 0; padding: 20px; line-height: 1.65; }
+    .container { max-width: 720px; margin: 0 auto; background: #fff; border-radius: 10px; box-shadow: 0 4px 16px rgba(0,0,0,0.08); overflow: hidden; }
+    .top-bar { background: #16325c; color: #fff; padding: 20px 28px; text-align: center; }
+    .top-bar h1 { margin: 0; font-size: 21px; letter-spacing: 1px; }
+    .section { padding: 24px 28px; border-bottom: 1px solid #e5e9f0; }
+    .job-card { background: #f8fafc; border-left: 4px solid #16325c; padding: 12px 16px; border-radius: 4px; margin: 12px 0 0; font-size: 14.5px; }
+
+    /* 報告卡片樣式（與第一天完全一致） */
+    .report-box { border: 1px solid #cbd5e0; border-radius: 8px; overflow: hidden; background: #fff; }
+    .report-title { background: #2c4c7e; color: #fff; padding: 14px 20px; font-size: 19px; font-weight: bold; text-align: center; letter-spacing: 1px; }
+    .meta-block { background: #f8fafc; border-bottom: 1px solid #e2e8f0; padding: 12px 20px; font-size: 14.5px; color: #334155; }
+    .meta-line { min-height: 24px; line-height: 24px; }
+    .review-line { min-height: 24px; line-height: 24px; font-weight: bold; color: #16325c; margin-top: 2px; }
+    .report-body { padding: 20px; }
+    .result-banner { background: #eef6ff; border: 1px solid #bfdbfe; color: #1e3a8a; padding: 12px 16px; border-radius: 6px; font-weight: bold; font-size: 15.5px; margin-bottom: 16px; }
+    .score-panel { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; padding: 16px 18px; margin-bottom: 18px; }
+    .total-score { font-weight: bold; font-size: 15.5px; color: #0f172a; margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px dashed #cbd5e1; }
+    .dim-item { margin-bottom: 11px; font-size: 14.5px; font-family: "Microsoft JhengHei", monospace; }
+    .dim-item:last-child { margin-bottom: 0; }
+    .bar-bg { background: #e2e8f0; height: 8px; border-radius: 4px; overflow: hidden; margin-top: 5px; }
+    .bar-fill { background: #2b6cb0; height: 100%; }
+    .feedback-header { font-weight: bold; font-size: 15.5px; color: #16325c; margin-bottom: 8px; padding-left: 10px; border-left: 3px solid #16325c; }
+    .feedback-content { background: #fafbfc; border: 1px solid #e2e8f0; border-radius: 6px; padding: 14px 16px; font-size: 15px; color: #1e293b; }
+
+    .btn-area { padding: 24px 28px; text-align: center; background: #fafbfc; }
+    .btn { display: inline-block; background: #16325c; color: #fff; text-decoration: none; padding: 14px 34px; border-radius: 6px; font-size: 16.5px; font-weight: bold; }
+    .btn:hover { background: #234b87; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="top-bar">
+      <h1>企業線上 AI 視訊面試系統（紀錄回顧）</h1>
+    </div>
+
+    <div class="section">
+      <p style="margin-top:0;">您好！以下為您昨日完成線上 AI 視訊面試後所收到的評估報告。請重新閱讀一次報告內容，接著點擊下方按鈕填寫第二階段問卷：</p>
+      <div class="job-card">
+        <strong>應徵職位：</strong>行銷企劃專員（台北總部辦公室／月薪新台幣 45,000–55,000 元，依經驗與專業條件核薪）
+      </div>
+    </div>
+
+    <div class="section" id="report-render"></div>
+
+    <div class="btn-area">
+      <a id="day2-btn" class="btn" href="#">前往填寫第二階段問卷 ➔</a>
+    </div>
+  </div>
+
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const groupKey = params.get("group");
+    const uid = params.get("uid") || "UNKNOWN";
+
+    if (!groupKey || !CONFIG.reports[groupKey]) {
+      document.getElementById("report-render").innerHTML =
+        `<p style="color:#c53030; text-align:center;">找不到您的專屬報告紀錄，請確認您是從通知信中的完整連結點擊進入。</p>`;
+      document.getElementById("day2-btn").style.display = "none";
+    } else {
+      const scenario = CONFIG.reports[groupKey];
+      const common = CONFIG.common;
+      const reviewHtml = scenario.review ? scenario.review : "&nbsp;";
+
+      let scoreSectionHtml = "";
+      if (scenario.hasScores) {
+        const dimsHtml = common.dimensions.map(d => `
+          <div class="dim-item">
+            <div>${d.label}</div>
+            <div class="bar-bg"><div class="bar-fill" style="width:${d.pct}%"></div></div>
+          </div>
+        `).join("");
+
+        scoreSectionHtml = `
+          <div class="score-panel">
+            <div class="total-score">${common.totalScoreText}</div>
+            ${dimsHtml}
+          </div>
+        `;
+      }
+
+      document.getElementById("report-render").innerHTML = `
+        <div class="report-box">
+          <div class="report-title">${common.reportTitle}</div>
+          <div class="meta-block">
+            <div class="meta-line">${common.reportSource}</div>
+            <div class="review-line">${reviewHtml}</div>
+          </div>
+          <div class="report-body">
+            <div class="result-banner">${common.evalResult}</div>
+            ${scoreSectionHtml}
+            <div class="feedback-header">${common.feedbackTitle}</div>
+            <div class="feedback-content">${scenario.feedbackBody}</div>
+          </div>
+        </div>
+      `;
+
+      document.getElementById("day2-btn").href = CONFIG.day2FormUrl
+        .replace("GROUP_VAL", encodeURIComponent(groupKey))
+        .replace("UID_VAL", encodeURIComponent(uid));
+    }
+  </script>
+</body>
+</html>
