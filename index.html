@@ -3,39 +3,147 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>問卷載入中...</title>
+  <title>企業線上 AI 視訊面試系統</title>
   <script src="url.js"></script>
-  <script>
-    // 請將下方雙引號內的網址，替換成你的 Google Apps Script 網址
-    const GAS_API_URL = "https://script.google.com/macros/s/AKfycbzCLyLg9uxuK8zl60AS5jQbeKJz7IqEl3O5ae77K6LEvgtDjEr3bJEMYbU-RRWeT45LQw/exec";
+  <style>
+    body { font-family: "Microsoft JhengHei", -apple-system, sans-serif; background: #f4f6f9; color: #222; margin: 0; padding: 20px; line-height: 1.65; }
+    .container { max-width: 720px; margin: 0 auto; background: #fff; border-radius: 10px; box-shadow: 0 4px 16px rgba(0,0,0,0.08); overflow: hidden; }
+    .top-bar { background: #16325c; color: #fff; padding: 20px 28px; text-align: center; }
+    .top-bar h1 { margin: 0; font-size: 21px; letter-spacing: 1px; }
+    .section { padding: 24px 28px; border-bottom: 1px solid #e5e9f0; }
+    .job-card { background: #f8fafc; border-left: 4px solid #16325c; padding: 14px 18px; border-radius: 4px; margin: 14px 0; font-size: 15px; }
+    
+    /* 報告卡片樣式 */
+    .report-box { border: 1px solid #cbd5e0; border-radius: 8px; overflow: hidden; background: #fff; }
+    .report-title { background: #2c4c7e; color: #fff; padding: 14px 20px; font-size: 19px; font-weight: bold; text-align: center; letter-spacing: 1px; }
+    
+    /* 固定高度的報告資訊與真人複核區塊 */
+    .meta-block { background: #f8fafc; border-bottom: 1px solid #e2e8f0; padding: 12px 20px; font-size: 14.5px; color: #334155; }
+    .meta-line { min-height: 24px; line-height: 24px; }
+    .review-line { min-height: 24px; line-height: 24px; font-weight: bold; color: #16325c; margin-top: 2px; }
 
-    // 備援機制：萬一計數器連線超過 3 秒，自動改用 url.js 純隨機跳轉，確保受測者不卡關
-    function fallbackRedirect() {
-      const randomIndex = Math.floor(Math.random() * urls.length);
-      window.location.replace(urls[randomIndex]);
+    .report-body { padding: 20px; }
+    .result-banner { background: #eef6ff; border: 1px solid #bfdbfe; color: #1e3a8a; padding: 12px 16px; border-radius: 6px; font-weight: bold; font-size: 15.5px; margin-bottom: 16px; }
+    
+    /* 高解釋性分數區塊 */
+    .score-panel { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; padding: 16px 18px; margin-bottom: 18px; }
+    .total-score { font-weight: bold; font-size: 15.5px; color: #0f172a; margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px dashed #cbd5e1; }
+    .dim-item { margin-bottom: 11px; font-size: 14.5px; font-family: "Microsoft JhengHei", monospace; }
+    .dim-item:last-child { margin-bottom: 0; }
+    .bar-bg { background: #e2e8f0; height: 8px; border-radius: 4px; overflow: hidden; margin-top: 5px; }
+    .bar-fill { background: #2b6cb0; height: 100%; }
+
+    /* 回饋訊息區塊 */
+    .feedback-header { font-weight: bold; font-size: 15.5px; color: #16325c; margin-bottom: 8px; padding-left: 10px; border-left: 3px solid #16325c; }
+    .feedback-content { background: #fafbfc; border: 1px solid #e2e8f0; border-radius: 6px; padding: 14px 16px; font-size: 15px; color: #1e293b; }
+
+    .btn-area { padding: 24px 28px; text-align: center; background: #fafbfc; }
+    .btn { display: inline-block; background: #16325c; color: #fff; text-decoration: none; padding: 14px 34px; border-radius: 6px; font-size: 16.5px; font-weight: bold; }
+    .btn:hover { background: #234b87; }
+    #loading { text-align: center; padding: 60px 20px; color: #555; font-size: 16px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="top-bar">
+      <h1>企業線上 AI 視訊面試系統</h1>
+    </div>
+
+    <div id="loading">系統正在載入您的面試紀錄與評估報告，請稍候...</div>
+
+    <div id="main-content" style="display: none;">
+      <div class="section">
+        <h2 style="margin-top:0; font-size:18px; color:#16325c;">【情境說明】您剛完成一場線上 AI 視訊面試</h2>
+        <p>請想像您近期應徵了以下職缺，並剛剛對著電腦鏡頭完成「自我介紹」、「專案經驗」與「壓力處理」三道 AI 視訊面試題目：</p>
+        <div class="job-card">
+          <strong>應徵職位：</strong>行銷企劃專員（國內中型企業）<br>
+          <strong>工作地點：</strong>台北總部辦公室（無需出差）<br>
+          <strong>薪資待遇：</strong>月薪新台幣 45,000–55,000 元（依經驗與專業條件核薪）<br>
+          <strong>員工福利：</strong>享有完整勞健保、三節節金、各項補助金與定期健檢
+        </div>
+        <p style="margin-bottom:0;">面試影音已上傳完畢，以下為系統為您生成的評估報告，請仔細閱讀後點擊最下方按鈕進入問卷：</p>
+      </div>
+
+      <div class="section" id="report-render"></div>
+
+      <div class="btn-area">
+        <p style="font-size:14px; color:#64748b; margin-bottom:14px;">確認閱讀完畢後，請點擊下方按鈕填寫第一階段問卷</p>
+        <a id="survey-btn" class="btn" href="#">前往填寫第一階段問卷 ➔</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const GAS_API_URL = "https://script.google.com/macros/s/AKfycbzCLyLg9uxuK8zl60AS5jQbeKJz7IqEl3O5ae77K6LEvgtDjEr3bJEMYbU-RRWeT45LQw/exec";
+    const uid = "U" + Math.floor(100000 + Math.random() * 900000);
+
+    function renderReport(groupKey) {
+      const scenario = CONFIG.reports[groupKey] || CONFIG.reports["R01"];
+      const common = CONFIG.common;
+
+      // 固定位置的真人複核列（無標註組保留等高空白行）
+      const reviewHtml = scenario.review ? scenario.review : "&nbsp;";
+
+      // 高解釋性組顯示分數與門檻；低解釋性組不顯示
+      let scoreSectionHtml = "";
+      if (scenario.hasScores) {
+        const dimsHtml = common.dimensions.map(d => `
+          <div class="dim-item">
+            <div>${d.label}</div>
+            <div class="bar-bg"><div class="bar-fill" style="width:${d.pct}%"></div></div>
+          </div>
+        `).join("");
+
+        scoreSectionHtml = `
+          <div class="score-panel">
+            <div class="total-score">${common.totalScoreText}</div>
+            ${dimsHtml}
+          </div>
+        `;
+      }
+
+      document.getElementById("report-render").innerHTML = `
+        <div class="report-box">
+          <div class="report-title">${common.reportTitle}</div>
+          <div class="meta-block">
+            <div class="meta-line">${common.reportSource}</div>
+            <div class="review-line">${reviewHtml}</div>
+          </div>
+          <div class="report-body">
+            <div class="result-banner">${common.evalResult}</div>
+            ${scoreSectionHtml}
+            <div class="feedback-header">${common.feedbackTitle}</div>
+            <div class="feedback-content">${scenario.feedbackBody}</div>
+          </div>
+        </div>
+      `;
+
+      const targetUrl = CONFIG.day1FormUrl
+        .replace("GROUP_VAL", encodeURIComponent(groupKey))
+        .replace("UID_VAL", encodeURIComponent(uid));
+
+      document.getElementById("survey-btn").href = targetUrl;
+      document.getElementById("loading").style.display = "none";
+      document.getElementById("main-content").style.display = "block";
     }
 
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), 8000);
 
     fetch(GAS_API_URL, { signal: controller.signal })
-      .then(response => response.json())
+      .then(res => res.json())
       .then(data => {
         clearTimeout(timeoutId);
-        if (data && data.url) {
-          window.location.replace(data.url);
-        } else {
-          fallbackRedirect();
-        }
+        const keys = Object.keys(CONFIG.reports);
+        const assigned = (data && data.group && CONFIG.reports[data.group])
+          ? data.group
+          : keys[Math.floor(Math.random() * keys.length)];
+        renderReport(assigned);
       })
       .catch(() => {
-        fallbackRedirect();
+        const keys = Object.keys(CONFIG.reports);
+        renderReport(keys[Math.floor(Math.random() * keys.length)]);
       });
   </script>
-</head>
-<body>
-  <p style="text-align: center; margin-top: 20%; font-family: sans-serif; color: #555;">
-    問卷系統分配中，請稍候...
-  </p>
 </body>
 </html>
