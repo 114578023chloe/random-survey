@@ -1,9 +1,9 @@
 const CONFIG = {
   // 1. 請替換為「第 1 階段 Google 表單」預填網址（保留 GROUP_VAL 與 UID_VAL 字樣）
-  day1FormUrl: "https://docs.google.com/forms/d/e/你的第1階段表單ID/viewform?usp=pp_url&entry.111111=GROUP_VAL&entry.222222=UID_VAL",
+  day1FormUrl: "https://docs.google.com/forms/d/e/1FAIpQLSdTsopsNJE7bBYkx96aucjBzbsFg-NNmTuXt4o7ZadGNI6Wpw/viewform?usp=pp_url&entry.1663874970=GROUP_VAL&entry.767111736=UID_VAL",
 
   // 2. 請替換為「第 2 階段 Google 表單」預填網址（保留 GROUP_VAL 與 UID_VAL 字樣）
-  day2FormUrl: "https://docs.google.com/forms/d/e/你的第2階段表單ID/viewform?usp=pp_url&entry.333333=GROUP_VAL&entry.444444=UID_VAL",
+  day2FormUrl: "https://docs.google.com/forms/d/e/1FAIpQLSfjYkVZXgLxTRRb_tiDhzM9FvXceB14mlH4_qDt5J0jTZn30g/viewform?usp=pp_url&entry.1663874970=GROUP_VAL&entry.767111736=UID_VAL",
 
   // 3. 八種實驗情境（僅供系統背景呼叫，受測者頁面不顯示 R01~R08 編號）
   reports: {
