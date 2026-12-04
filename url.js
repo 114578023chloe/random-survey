@@ -1,18 +1,73 @@
-/*
- * 將要隨機派發的網址放入下方（不需排序）
- *
- * 並請注意：
- * 1. 網址請用引號（或稱「撇號」，單引號或雙引號皆可）包起來
- * 2. 包起來的網址之間用逗號分隔
- */
+const CONFIG = {
+  // 1. 請替換為「第 1 階段 Google 表單」預填網址（保留 GROUP_VAL 與 UID_VAL 字樣）
+  day1FormUrl: "https://docs.google.com/forms/d/e/你的第1階段表單ID/viewform?usp=pp_url&entry.111111=GROUP_VAL&entry.222222=UID_VAL",
 
-const urls = [
-    'https://docs.google.com/forms/d/e/1FAIpQLSflQ0b3d7obiMf2PM-FBXFXrtSBqJNY_gpD7QfHrlcSBXHuDw/viewform?usp=pp_url&entry.574599363=R01',
-    'https://docs.google.com/forms/d/e/1FAIpQLSflQ0b3d7obiMf2PM-FBXFXrtSBqJNY_gpD7QfHrlcSBXHuDw/viewform?usp=pp_url&entry.574599363=R02',
-    'https://docs.google.com/forms/d/e/1FAIpQLSflQ0b3d7obiMf2PM-FBXFXrtSBqJNY_gpD7QfHrlcSBXHuDw/viewform?usp=pp_url&entry.574599363=R03',
-    'https://docs.google.com/forms/d/e/1FAIpQLSflQ0b3d7obiMf2PM-FBXFXrtSBqJNY_gpD7QfHrlcSBXHuDw/viewform?usp=pp_url&entry.574599363=R04',
-    'https://docs.google.com/forms/d/e/1FAIpQLSflQ0b3d7obiMf2PM-FBXFXrtSBqJNY_gpD7QfHrlcSBXHuDw/viewform?usp=pp_url&entry.574599363=R05',
-    'https://docs.google.com/forms/d/e/1FAIpQLSflQ0b3d7obiMf2PM-FBXFXrtSBqJNY_gpD7QfHrlcSBXHuDw/viewform?usp=pp_url&entry.574599363=R06',
-    'https://docs.google.com/forms/d/e/1FAIpQLSflQ0b3d7obiMf2PM-FBXFXrtSBqJNY_gpD7QfHrlcSBXHuDw/viewform?usp=pp_url&entry.574599363=R07',
-    'https://docs.google.com/forms/d/e/1FAIpQLSflQ0b3d7obiMf2PM-FBXFXrtSBqJNY_gpD7QfHrlcSBXHuDw/viewform?usp=pp_url&entry.574599363=R08',
-];
+  // 2. 請替換為「第 2 階段 Google 表單」預填網址（保留 GROUP_VAL 與 UID_VAL 字樣）
+  day2FormUrl: "https://docs.google.com/forms/d/e/你的第2階段表單ID/viewform?usp=pp_url&entry.333333=GROUP_VAL&entry.444444=UID_VAL",
+
+  // 3. 八種實驗情境（僅供系統背景呼叫，受測者頁面不顯示 R01~R08 編號）
+  reports: {
+    // 情境 1（解釋性：高｜關係性：高｜真人複核：有）
+    R01: {
+      review: "複核狀態：已由人力資源專業人員複核",
+      hasScores: true,
+      feedbackBody: "感謝您撥冗參與本次面試，並分享您的經驗與想法。我們珍視您的時間與投入，誠摯祝福您接下來的求職旅程順利。"
+    },
+    // 情境 2（解釋性：高｜關係性：高｜真人複核：無）
+    R02: {
+      review: "",
+      hasScores: true,
+      feedbackBody: "感謝您撥冗參與本次面試，並分享您的經驗與想法。我們珍視您的時間與投入，誠摯祝福您接下來的求職旅程順利。"
+    },
+    // 情境 3（解釋性：高｜關係性：低｜真人複核：有）
+    R03: {
+      review: "複核狀態：已由人力資源專業人員複核",
+      hasScores: true,
+      feedbackBody: "您已參與本次面試，並提供相關經驗與想法。本訊息針對您本次參與的面試，為本次甄選的回饋通知之一。"
+    },
+    // 情境 4（解釋性：高｜關係性：低｜真人複核：無）
+    R04: {
+      review: "",
+      hasScores: true,
+      feedbackBody: "您已參與本次面試，並提供相關經驗與想法。本訊息針對您本次參與的面試，為本次甄選的回饋通知之一。"
+    },
+    // 情境 5（解釋性：低｜關係性：高｜真人複核：有）
+    R05: {
+      review: "複核狀態：已由人力資源專業人員複核",
+      hasScores: false,
+      feedbackBody: "感謝您撥冗參與本次面試，並分享您的經驗與想法。我們珍視您的時間與投入，誠摯祝福您接下來的求職旅程順利。"
+    },
+    // 情境 6（解釋性：低｜關係性：高｜真人複核：無）
+    R06: {
+      review: "",
+      hasScores: false,
+      feedbackBody: "感謝您撥冗參與本次面試，並分享您的經驗與想法。我們珍視您的時間與投入，誠摯祝福您接下來的求職旅程順利。"
+    },
+    // 情境 7（解釋性：低｜關係性：低｜真人複核：有）
+    R07: {
+      review: "複核狀態：已由人力資源專業人員複核",
+      hasScores: false,
+      feedbackBody: "您已參與本次面試，並提供相關經驗與想法。本訊息針對您本次參與的面試，為本次甄選的回饋通知之一。"
+    },
+    // 情境 8（解釋性：低｜關係性：低｜真人複核：無）
+    R08: {
+      review: "",
+      hasScores: false,
+      feedbackBody: "您已參與本次面試，並提供相關經驗與想法。本訊息針對您本次參與的面試，為本次甄選的回饋通知之一。"
+    }
+  },
+
+  // 所有組別共用之固定欄位與高解釋性分數明細
+  common: {
+    reportTitle: "AI 面試回饋報告",
+    reportSource: "報告資訊｜報告來源：AI 系統",
+    evalResult: "評估結果：通過（僅略高於門檻，獲邀參加下一階段主管面談）",
+    totalScoreText: "總體綜合評分：81 分（本階段通過門檻：80 分）",
+    dimensions: [
+      { label: "邏輯思考與策略規劃 權重 35%｜80/100", pct: 80 },
+      { label: "溝通表達與口條流暢 權重 35%｜82/100", pct: 82 },
+      { label: "抗壓性與問題解決  權重 30%｜81/100", pct: 81 }
+    ],
+    feedbackTitle: "回饋訊息"
+  }
+};
