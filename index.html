@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>企業線上 AI 視訊面試系統</title>
-  <script src="url.js"></script>
+  <script src="url.js?v=2"></script>
   <style>
     body { font-family: "Microsoft JhengHei", -apple-system, sans-serif; background: #f4f6f9; color: #222; margin: 0; padding: 20px; line-height: 1.65; }
     .container { max-width: 720px; margin: 0 auto; background: #fff; border-radius: 10px; box-shadow: 0 4px 16px rgba(0,0,0,0.08); overflow: hidden; }
@@ -49,7 +49,7 @@
       <h1>企業線上 AI 視訊面試系統</h1>
     </div>
 
-    <div id="loading">系統正在載入您的面試紀錄與評估報告，請稍候...</div>
+    <div id="loading">系統載入中，請稍候...</div>
 
     <div id="main-content" style="display: none;">
       <div class="section">
@@ -78,13 +78,15 @@
     const uid = "U" + Math.floor(100000 + Math.random() * 900000);
 
     function renderReport(groupKey) {
+      if (typeof CONFIG === "undefined") {
+        document.getElementById("loading").innerHTML = "<span style='color:#c53030;'>設定檔 (url.js) 格式有誤，請檢查引號與逗號是否完整。</span>";
+        return;
+      }
+
       const scenario = CONFIG.reports[groupKey] || CONFIG.reports["R01"];
       const common = CONFIG.common;
-
-      // 固定位置的真人複核列（無標註組保留等高空白行）
       const reviewHtml = scenario.review ? scenario.review : "&nbsp;";
 
-      // 高解釋性組顯示分數與門檻；低解釋性組不顯示
       let scoreSectionHtml = "";
       if (scenario.hasScores) {
         const dimsHtml = common.dimensions.map(d => `
@@ -102,4 +104,49 @@
         `;
       }
 
-      document.getElementById("report-render").
+      document.getElementById("report-render").innerHTML = `
+        <div class="report-box">
+          <div class="report-title">${common.reportTitle}</div>
+          <div class="meta-block">
+            <div class="meta-line">${common.reportSource}</div>
+            <div class="review-line">${reviewHtml}</div>
+          </div>
+          <div class="report-body">
+            <div class="result-banner">${common.evalResult}</div>
+            ${scoreSectionHtml}
+            <div class="feedback-header">${common.feedbackTitle}</div>
+            <div class="feedback-content">${scenario.feedbackBody}</div>
+          </div>
+        </div>
+      `;
+
+      const targetUrl = CONFIG.day1FormUrl
+        .replace("GROUP_VAL", encodeURIComponent(groupKey))
+        .replace("UID_VAL", encodeURIComponent(uid));
+
+      document.getElementById("survey-btn").href = targetUrl;
+      document.getElementById("loading").style.display = "none";
+      document.getElementById("main-content").style.display = "block";
+    }
+
+    // 最多等待 2.5 秒，若後台喚醒較慢則直接切換隨機分配，不讓受測者久等
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 5000);
+
+    fetch(GAS_API_URL, { signal: controller.signal })
+      .then(res => res.json())
+      .then(data => {
+        clearTimeout(timeoutId);
+        const keys = typeof CONFIG !== "undefined" ? Object.keys(CONFIG.reports) : ["R01"];
+        const assigned = (data && data.group && typeof CONFIG !== "undefined" && CONFIG.reports[data.group])
+          ? data.group
+          : keys[Math.floor(Math.random() * keys.length)];
+        renderReport(assigned);
+      })
+      .catch(() => {
+        const keys = typeof CONFIG !== "undefined" ? Object.keys(CONFIG.reports) : ["R01"];
+        renderReport(keys[Math.floor(Math.random() * keys.length)]);
+      });
+  </script>
+</body>
+</html>
