@@ -13,6 +13,10 @@
     .section { padding: 24px 28px; border-bottom: 1px solid #e5e9f0; }
     .job-card { background: #f8fafc; border-left: 4px solid #16325c; padding: 14px 18px; border-radius: 4px; margin: 14px 0; font-size: 15px; }
     
+    /* GIF 動畫展示區塊 */
+    .gif-wrapper { margin: 18px 0; text-align: center; }
+    .gif-wrapper img { max-width: 100%; height: auto; border-radius: 8px; border: 1px solid #cbd5e0; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+
     /* 報告卡片樣式 */
     .report-box { border: 1px solid #cbd5e0; border-radius: 8px; overflow: hidden; background: #fff; }
     .report-title { background: #2c4c7e; color: #fff; padding: 14px 20px; font-size: 19px; font-weight: bold; text-align: center; letter-spacing: 1px; }
@@ -61,6 +65,11 @@
           <strong>薪資待遇：</strong>月薪新台幣 45,000–55,000 元（依經驗與專業條件核薪）<br>
           <strong>員工福利：</strong>享有完整勞健保、三節節金、各項補助金與定期健檢
         </div>
+
+        <div class="gif-wrapper">
+          <img src="interview.gif" alt="線上 AI 視訊面試畫面">
+        </div>
+
         <p style="margin-bottom:0;">面試影音已上傳完畢，以下為系統為您生成的評估報告，請仔細閱讀後點擊最下方按鈕進入問卷：</p>
       </div>
 
@@ -129,9 +138,8 @@
       document.getElementById("main-content").style.display = "block";
     }
 
-    // 最多等待 2.5 秒，若後台喚醒較慢則直接切換隨機分配，不讓受測者久等
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 5000);
+    const timeoutId = setTimeout(() => controller.abort(), 2500);
 
     fetch(GAS_API_URL, { signal: controller.signal })
       .then(res => res.json())
