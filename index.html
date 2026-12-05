@@ -74,7 +74,7 @@
   </div>
 
   <script>
-    const GAS_API_URL = "https://script.google.com/macros/s/AKfycbzCLyLg9uxuK8zl60AS5jQbeKJz7IqEl3O5ae77K6LEvgtDjEr3bJEMYbU-RRWeT45LQw/exec";
+    const GAS_API_URL = "https://script.google.com/macros/s/AKfycbxEoA7T335s8EWjtCJvhtNP-ELaH7J8rxwGfejQd_rOTawBkb5M8gli9XAr0aq-GJAY/exec";
     const uid = "U" + Math.floor(100000 + Math.random() * 900000);
 
     function renderReport(groupKey) {
@@ -102,48 +102,4 @@
         `;
       }
 
-      document.getElementById("report-render").innerHTML = `
-        <div class="report-box">
-          <div class="report-title">${common.reportTitle}</div>
-          <div class="meta-block">
-            <div class="meta-line">${common.reportSource}</div>
-            <div class="review-line">${reviewHtml}</div>
-          </div>
-          <div class="report-body">
-            <div class="result-banner">${common.evalResult}</div>
-            ${scoreSectionHtml}
-            <div class="feedback-header">${common.feedbackTitle}</div>
-            <div class="feedback-content">${scenario.feedbackBody}</div>
-          </div>
-        </div>
-      `;
-
-      const targetUrl = CONFIG.day1FormUrl
-        .replace("GROUP_VAL", encodeURIComponent(groupKey))
-        .replace("UID_VAL", encodeURIComponent(uid));
-
-      document.getElementById("survey-btn").href = targetUrl;
-      document.getElementById("loading").style.display = "none";
-      document.getElementById("main-content").style.display = "block";
-    }
-
-    const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 8000);
-
-    fetch(GAS_API_URL, { signal: controller.signal })
-      .then(res => res.json())
-      .then(data => {
-        clearTimeout(timeoutId);
-        const keys = Object.keys(CONFIG.reports);
-        const assigned = (data && data.group && CONFIG.reports[data.group])
-          ? data.group
-          : keys[Math.floor(Math.random() * keys.length)];
-        renderReport(assigned);
-      })
-      .catch(() => {
-        const keys = Object.keys(CONFIG.reports);
-        renderReport(keys[Math.floor(Math.random() * keys.length)]);
-      });
-  </script>
-</body>
-</html>
+      document.getElementById("report-render").
